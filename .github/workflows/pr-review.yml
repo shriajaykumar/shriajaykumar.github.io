@@ -1,0 +1,44 @@
+name: PR review bot
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write # post the review comment
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pyyaml jsonschema
+      - name: Run checks
+        id: review
+        continue-on-error: true
+        run: python .github/scripts/pr_review.py --base "origin/${{ github.base_ref }}" --report pr-review.md
+      - name: Post or update the review comment
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const body = require('fs').readFileSync('pr-review.md', 'utf8');
+            const { owner, repo } = context.repo;
+            const issue_number = context.issue.number;
+            const comments = await github.paginate(github.rest.issues.listComments, { owner, repo, issue_number });
+            const existing = comments.find(c => c.body.includes('<!-- pr-review-bot -->'));
+            if (existing) {
+              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
+            } else {
+              await github.rest.issues.createComment({ owner, repo, issue_number, body });
+            }
+      - name: Block merge on critical findings
+        if: steps.review.outcome == 'failure'
+        run: |
+          echo "::error::Critical findings. See the PR review bot comment."
+          exit 1

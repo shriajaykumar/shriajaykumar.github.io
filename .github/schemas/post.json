@@ -1,0 +1,15 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Blog post front matter (_posts)",
+  "type": "object",
+  "required": ["layout", "title", "date"],
+  "properties": {
+    "layout": { "enum": ["post", "distill"] },
+    "title": { "type": "string", "minLength": 1 },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}" },
+    "description": { "type": "string" },
+    "tags": { "type": ["string", "array"] },
+    "categories": { "type": ["string", "array"] },
+    "published": { "type": "boolean" }
+  }
+}

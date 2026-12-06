@@ -1,0 +1,13 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "News item front matter (_news)",
+  "type": "object",
+  "required": ["layout", "date", "inline"],
+  "properties": {
+    "layout": { "const": "post" },
+    "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}" },
+    "inline": { "type": "boolean" },
+    "title": { "type": "string" },
+    "related_posts": { "type": "boolean" }
+  }
+}
